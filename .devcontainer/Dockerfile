@@ -17,6 +17,21 @@ RUN mkdir -p /home/ubuntu/.claude \
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends ripgrep fzf curl ca-certificates
 
+# Runtime libraries + fonts for headless Chromium (used by playwright for
+# browser testing and by kaleido/choreographer for plotly static image
+# export). The browser binaries themselves are downloaded as "ubuntu" further
+# below; `npx playwright install --with-deps` can't do all of this in one go
+# here because node only becomes available through the devcontainer feature
+# AFTER this image is built, and the apt part needs the root user, which is
+# unavailable after the "USER ubuntu" switch.
+RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
+    && apt-get -y install --no-install-recommends \
+       libglib2.0-0t64 libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 \
+       libatspi2.0-0t64 libcups2t64 libdbus-1-3 libasound2t64 libcairo2 \
+       libpango-1.0-0 libgbm1 libxkbcommon0 libx11-6 libx11-xcb1 libxcb1 \
+       libxcomposite1 libxdamage1 libxext6 libxfixes3 libxrandr2 \
+       fonts-liberation fonts-dejavu-core
+
 # The Miniforge image installs conda at /opt/conda owned by root. Since sudo is
 # intentionally unavailable after the "USER ubuntu" switch below, hand ownership
 # of the conda tree to "ubuntu" here so the non-root user can install packages
@@ -31,6 +46,11 @@ RUN conda init
 COPY --chown=ubuntu:ubuntu environment.yml* /tmp/conda-tmp/
 RUN if [ -f "/tmp/conda-tmp/environment.yml" ]; then umask 0002 && conda env update -n base -f /tmp/conda-tmp/environment.yml; fi \
     && rm -rf /tmp/conda-tmp
+
+# Download the headless browsers (their apt runtime libraries are installed
+# above): playwright's chromium for browser testing, plus Chrome for
+# plotly/kaleido static image export (fig.write_image).
+RUN playwright install chromium && plotly_get_chrome -y
 
 ENV PATH="/home/ubuntu/.local/bin:${PATH}"
 RUN curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh
