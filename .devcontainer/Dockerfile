@@ -15,7 +15,7 @@ RUN mkdir -p /home/ubuntu/.claude \
 # This must run before "USER ubuntu" below, since there is no sudo available
 # afterwards (intentionally, to keep the non-root user from escalating).
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-    && apt-get -y install --no-install-recommends ripgrep fzf curl ca-certificates
+    && apt-get -y install --no-install-recommends ripgrep fzf curl ca-certificates tree htop
 
 # Runtime libraries + fonts for headless Chromium (used by playwright for
 # browser testing and by kaleido/choreographer for plotly static image
@@ -54,7 +54,7 @@ RUN playwright install chromium && plotly_get_chrome -y
 
 ENV PATH="/home/ubuntu/.local/bin:${PATH}"
 RUN curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh
-RUN rtk init -g
+RUN rtk init -g --auto-patch
 ENV HOME=/home/ubuntu
 
 # [Optional] Uncomment to install a different version of Python than the default
