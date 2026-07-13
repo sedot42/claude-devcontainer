@@ -51,7 +51,12 @@
       "settings": {
         "github.gitAuthentication": false,
         "git.terminalAuthentication": false
-      }
+      },
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "ms-toolsai.jupyter"
+      ]
     }
   },
   "postCreateCommand": "echo '{\"hasCompletedOnboarding\":true,\"numStartups\":1,\"installMethod\":\"npm-global\"}' > ~/.claude.json"
