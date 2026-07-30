@@ -11,7 +11,10 @@
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
     "ghcr.io/devcontainers/features/node:2.1.0": {}
   },
-  "mounts": ["source=claude-code-config,target=/home/ubuntu/.claude,type=volume"],
+  "mounts": [
+    "source=claude-code-config,target=/home/ubuntu/.claude,type=volume",
+    "source=${localEnv:HOME}/.local/share/opencode/auth.json,target=/home/ubuntu/.local/share/opencode/auth.json,type=bind"
+  ],
 
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
   "forwardPorts": [8501, 8502],
@@ -19,7 +22,7 @@
   // Harden the runtime: no Linux capabilities beyond the bare minimum, no
   // privilege escalation via setuid/setgid binaries, and a cap on the number
   // of processes a runaway/malicious command could spawn.
-  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--pids-limit=512"],
+  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--pids-limit=4096"],
 
   "containerEnv": {
     "GIT_TERMINAL_PROMPT": "0",
@@ -52,11 +55,7 @@
         "github.gitAuthentication": false,
         "git.terminalAuthentication": false
       },
-      "extensions": [
-        "ms-python.python",
-        "charliermarsh.ruff",
-        "ms-toolsai.jupyter"
-      ]
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "ms-toolsai.jupyter"]
     }
   },
   "postCreateCommand": "echo '{\"hasCompletedOnboarding\":true,\"numStartups\":1,\"installMethod\":\"npm-global\"}' > ~/.claude.json"

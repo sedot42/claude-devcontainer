@@ -40,17 +40,14 @@ RUN chown -R ubuntu:ubuntu /opt/conda
 
 USER ubuntu
 
-# Copy environment.yml (if found) to a temp location so we update the environment. Also
-# copy "noop.txt" so the COPY instruction does not fail if no environment.yml exists.
+# Copy environment.yml (if found) to a temp location so we update the environment
 RUN conda init
 COPY --chown=ubuntu:ubuntu environment.yml* /tmp/conda-tmp/
 RUN if [ -f "/tmp/conda-tmp/environment.yml" ]; then umask 0002 && conda env update -n base -f /tmp/conda-tmp/environment.yml; fi \
     && rm -rf /tmp/conda-tmp
 
-# Download the headless browsers (their apt runtime libraries are installed
-# above): playwright's chromium for browser testing, plus Chrome for
-# plotly/kaleido static image export (fig.write_image).
-RUN playwright install chromium && plotly_get_chrome -y
+# OpenCode AI CLI
+RUN npm i -g opencode-ai
 
 ENV PATH="/home/ubuntu/.local/bin:${PATH}"
 RUN curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh
